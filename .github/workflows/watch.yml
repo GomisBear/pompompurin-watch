@@ -1,0 +1,80 @@
+name: 폼폼푸린 호텔 2월 20일 빈방 확인
+
+on:
+  schedule:
+    - cron: '23 */2 * * *'   # 2시간마다 (UTC 기준 짝수시 23분 = 한국 시각 홀수시 23분)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Playwright 설치
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: 예약 가능 여부 확인
+        id: check
+        run: node check.mjs
+
+      - name: 확인 결과 기록 (저장소 활동 유지)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          git commit -m "확인 $(date -u +%Y-%m-%dT%H:%MZ): ${{ steps.check.outputs.status }}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+
+      - name: 예약 가능하면 메일 알림(이슈 생성)
+        if: steps.check.outputs.status == 'available'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="폼폼푸린 호텔 예약 가능: 2027년 2월 20일(토) 1박"
+          if [ -n "$(gh issue list --state open --search "in:title 폼폼푸린 호텔 예약 가능" --json number --jq '.[].number')" ]; then
+            echo "이미 알림이 열려 있음"; exit 0
+          fi
+          ROOMS=$(node -e "const s=require('./status.json');console.log(s.rooms.filter(r=>r.bookable).map(r=>'- '+r.name+(r.price?' ('+r.price+')':'')).join('\n'))")
+          CHECKED=$(node -e "console.log(require('./status.json').checked_at)")
+          cat > body.md <<EOF
+          @GomisBear 호텔 뉴 오타니 하카타 폼폼푸린 콜라보 객실에 2027년 2월 20일(토) 체크인, 21일(일) 체크아웃 1박 빈방이 나왔습니다.
+
+          예약 가능한 객실:
+          ${ROOMS}
+
+          확인 시각: ${CHECKED}
+
+          ## [여기를 눌러 바로 예약하기](https://bw3.pages.dev/booking/result?code=e0cfac7025c95be45ea8a0e67f5eedd2&adults=2&room_count=1&checkin=2027/02/20&checkout=2027/02/21&type=rooms&order=recommended&is_including_occupied=true&is_day_use=false&hotel_plan_codes=15081384&uri=https://concierge.tripla.ai/book)
+
+          위 링크가 열리지 않으면 공식 페이지에서 예약하세요:
+          https://www.kys-newotani.co.jp/hakata/special/pompompurin/?tripla_booking_widget_open=search&hotel_plan_code=15081384&checkin=2027%2F02%2F20&checkout=2027%2F02%2F21
+
+          하루 2실 한정이라 금방 마감될 수 있습니다. 링크의 인원은 2명으로 되어 있으니 예약 화면에서 확인하세요.
+          EOF
+          sed -i 's/^          //' body.md
+          gh issue create --title "$TITLE" --body-file body.md
+
+      - name: 다시 마감되면 알림 닫기
+        if: steps.check.outputs.status == 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --state open --search "in:title 폼폼푸린 호텔 예약 가능" --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "다시 마감되었습니다 (예약 불가 확인)."
+          done
