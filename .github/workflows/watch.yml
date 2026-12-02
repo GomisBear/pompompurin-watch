@@ -1,39 +1,66 @@
 name: 폼폼푸린 호텔 2월 20일 빈방 확인
 
+# 실행 방식
+# - 한 번 실행되면 확인을 마친 뒤 'wait-2h' 환경의 대기 시간(115분)을 기다렸다가
+#   스스로 다음 실행을 호출한다(2시간 간격 연쇄 실행). GitHub 정기 실행(cron)에 기대지 않는다.
+# - cron은 연쇄가 끊겼을 때 다시 잇기 위한 예비용이다. 직전 확인이 90분 안이면 아무것도 하지 않는다.
+# - 2027-02-21 00:00 KST가 지나면 다음 실행을 호출하지 않고 멈춘다.
+
 on:
   schedule:
-    - cron: '23 */2 * * *'   # 2시간마다 (UTC 기준 짝수시 23분 = 한국 시각 홀수시 23분)
-  workflow_dispatch: {}
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      test_mail:
+        description: '메일 알림 시험 발송'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   issues: write
-
-concurrency:
-  group: watch
-  cancel-in-progress: false
+  actions: write
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      chain: ${{ steps.gate.outputs.run }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: 중복 실행 확인
+        id: gate
+        run: |
+          AGE=$(node -e "try{const s=require('./status.json');console.log(Math.floor(Date.now()/1000)-s.checked_at_epoch)}catch(e){console.log(999999)}")
+          NOW=$(date -u +%s)
+          if [ "$NOW" -ge 1803135600 ]; then
+            echo "기간 종료"; echo "run=false" >> "$GITHUB_OUTPUT"
+          elif [ "$AGE" -lt 5400 ] && [ "${{ inputs.test_mail }}" != "true" ]; then
+            echo "직전 확인이 ${AGE}초 전이라 건너뜀"; echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
         with:
           node-version: '20'
 
       - name: Playwright 설치
+        if: steps.gate.outputs.run == 'true'
         run: |
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
 
       - name: 예약 가능 여부 확인
         id: check
+        if: steps.gate.outputs.run == 'true'
         run: node check.mjs
 
       - name: 확인 결과 기록 (저장소 활동 유지)
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -42,15 +69,17 @@ jobs:
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
 
       - name: 예약 가능하면 메일 알림(이슈 생성)
-        if: steps.check.outputs.status == 'available'
+        if: steps.gate.outputs.run == 'true' && (steps.check.outputs.status == 'available' || inputs.test_mail)
         env:
           GH_TOKEN: ${{ github.token }}
+          TEST_MAIL: ${{ inputs.test_mail }}
         run: |
           TITLE="폼폼푸린 호텔 예약 가능: 2027년 2월 20일(토) 1박"
-          if [ -n "$(gh issue list --state open --search "in:title 폼폼푸린 호텔 예약 가능" --json number --jq '.[].number')" ]; then
+          if [ "$TEST_MAIL" = "true" ]; then TITLE="[시험 메일] 폼폼푸린 감시 알림 확인용 (실제 빈방 아님)"; fi
+          if [ "$TEST_MAIL" != "true" ] && [ -n "$(gh issue list --state open --search "in:title 폼폼푸린 호텔 예약 가능" --json number --jq '.[].number')" ]; then
             echo "이미 알림이 열려 있음"; exit 0
           fi
-          ROOMS=$(node -e "const s=require('./status.json');console.log(s.rooms.filter(r=>r.bookable).map(r=>'- '+r.name+(r.price?' ('+r.price+')':'')).join('\n'))")
+          ROOMS=$(node -e "const s=require('./status.json');const b=s.rooms.filter(r=>r.bookable||process.env.TEST_MAIL==='true');console.log(b.map(r=>'- '+r.name+(r.price?' ('+r.price+')':'')).join('\n'))")
           CHECKED=$(node -e "console.log(require('./status.json').checked_at)")
           cat > body.md <<EOF
           @GomisBear 호텔 뉴 오타니 하카타 폼폼푸린 콜라보 객실에 2027년 2월 20일(토) 체크인, 21일(일) 체크아웃 1박 빈방이 나왔습니다.
@@ -71,10 +100,24 @@ jobs:
           gh issue create --title "$TITLE" --body-file body.md
 
       - name: 다시 마감되면 알림 닫기
-        if: steps.check.outputs.status == 'none'
+        if: steps.gate.outputs.run == 'true' && steps.check.outputs.status == 'none'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for n in $(gh issue list --state open --search "in:title 폼폼푸린 호텔 예약 가능" --json number --jq '.[].number'); do
             gh issue close "$n" --comment "다시 마감되었습니다 (예약 불가 확인)."
           done
+
+  next:
+    needs: check
+    if: always() && needs.check.outputs.chain == 'true'
+    runs-on: ubuntu-latest
+    environment: wait-2h
+    timeout-minutes: 5
+    steps:
+      - name: 2시간 뒤 다음 확인 호출
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%s)" -ge 1803135600 ]; then echo "기간 종료"; exit 0; fi
+          for i in 1 2 3; do gh workflow run watch.yml --ref main -R "$GITHUB_REPOSITORY" && break; sleep 20; done
