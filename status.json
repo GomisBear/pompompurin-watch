@@ -1,7 +1,7 @@
 {
   "status": "none",
-  "checked_at": "2026-12-03 02:40:52 KST",
-  "checked_at_epoch": 1796233252,
+  "checked_at": "2026-12-03 04:42:10 KST",
+  "checked_at_epoch": 1796240530,
   "rooms": [
     {
       "name": "ポムポムプリンがいっぱいルーム",
@@ -17,6 +17,7 @@
   "detail": "",
   "consecutive_errors": 0,
   "history": [
+    "2026-12-03 04:42 none",
     "2026-12-03 02:40 none",
     "2026-12-03 00:45 none",
     "2026-12-02 22:49 none",
