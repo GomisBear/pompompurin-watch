@@ -81,6 +81,8 @@ const out = {
   detail,
   consecutive_errors: status === 'error' ? (prev.consecutive_errors || 0) + 1 : 0,
 };
+// 운영 점검용: 최근 확인 기록 36개(약 3일치)를 남긴다.
+out.history = [`${out.checked_at.slice(0, 16)} ${status}`, ...(prev.history || [])].slice(0, 36);
 fs.writeFileSync('status.json', JSON.stringify(out, null, 2) + '\n');
 console.log(JSON.stringify(out));
 fs.appendFileSync(process.env.GITHUB_OUTPUT || '/dev/null', `status=${status}\n`);
