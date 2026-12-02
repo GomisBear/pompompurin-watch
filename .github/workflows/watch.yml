@@ -5,6 +5,7 @@ name: 폼폼푸린 호텔 2월 20일 빈방 확인
 #   스스로 다음 실행을 호출한다(2시간 간격 연쇄 실행). GitHub 정기 실행(cron)에 기대지 않는다.
 # - cron은 연쇄가 끊겼을 때 다시 잇기 위한 예비용이다. 직전 확인이 90분 안이면 아무것도 하지 않는다.
 # - 2027-02-21 00:00 KST가 지나면 다음 실행을 호출하지 않고 멈춘다.
+# - 시험 메일 실행(test_mail)은 다음 실행을 호출하지 않는다(연쇄가 두 갈래로 늘어나지 않게).
 
 on:
   schedule:
@@ -110,7 +111,7 @@ jobs:
 
   next:
     needs: check
-    if: always() && needs.check.outputs.chain == 'true'
+    if: always() && needs.check.outputs.chain == 'true' && inputs.test_mail != true
     runs-on: ubuntu-latest
     environment: wait-2h
     timeout-minutes: 5
