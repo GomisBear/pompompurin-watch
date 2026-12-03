@@ -1,11 +1,12 @@
 {
   "status": "none",
-  "checked_at": "2026-12-04 05:51:03 KST",
-  "checked_at_epoch": 1796331063,
+  "checked_at": "2026-12-04 07:48:28 KST",
+  "checked_at_epoch": 1796338108,
   "rooms": [],
   "detail": "空室が見つかりませんでした",
   "consecutive_errors": 0,
   "history": [
+    "2026-12-04 07:48 none",
     "2026-12-04 05:51 none",
     "2026-12-04 03:55 none",
     "2026-12-04 01:58 none",
