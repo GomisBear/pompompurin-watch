@@ -1,11 +1,18 @@
 {
-  "status": "error",
-  "checked_at": "2026-12-06 06:22:11 KST",
-  "checked_at_epoch": 1796505731,
-  "rooms": [],
-  "detail": "TimeoutError: page.waitForFunction: Timeout 45000ms exceeded.",
-  "consecutive_errors": 1,
+  "status": "none",
+  "checked_at": "2026-12-06 08:18:12 KST",
+  "checked_at_epoch": 1796512692,
+  "rooms": [
+    {
+      "name": "かわいいを発明！ラボルーム",
+      "bookable": false,
+      "price": "$ 268"
+    }
+  ],
+  "detail": "",
+  "consecutive_errors": 0,
   "history": [
+    "2026-12-06 08:18 none",
     "2026-12-06 06:22 error",
     "2026-12-06 04:25 none",
     "2026-12-06 02:28 none",
@@ -40,7 +47,6 @@
     "2026-12-03 18:14 none",
     "2026-12-03 16:18 none",
     "2026-12-03 14:22 none",
-    "2026-12-03 12:26 none",
-    "2026-12-03 10:30 none"
+    "2026-12-03 12:26 none"
   ]
 }
