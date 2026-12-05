@@ -1,17 +1,18 @@
 {
   "status": "none",
-  "checked_at": "2026-12-05 11:01:23 KST",
-  "checked_at_epoch": 1796436083,
+  "checked_at": "2026-12-05 12:57:12 KST",
+  "checked_at_epoch": 1796443032,
   "rooms": [
     {
       "name": "ポムポムプリンがいっぱいルーム",
       "bookable": false,
-      "price": "$ 267"
+      "price": "$ 268"
     }
   ],
   "detail": "",
   "consecutive_errors": 0,
   "history": [
+    "2026-12-05 12:57 none",
     "2026-12-05 11:01 none",
     "2026-12-05 09:05 none",
     "2026-12-05 07:09 none",
@@ -46,7 +47,6 @@
     "2026-12-02 22:49 none",
     "2026-12-02 20:53 none",
     "2026-12-02 18:57 none",
-    "2026-12-02 17:01 none",
-    "2026-12-02 15:05 none"
+    "2026-12-02 17:01 none"
   ]
 }
