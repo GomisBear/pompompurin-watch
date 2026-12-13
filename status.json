@@ -1,11 +1,12 @@
 {
-  "status": "none",
-  "checked_at": "2026-12-14 01:07:08 KST",
-  "checked_at_epoch": 1797178028,
+  "status": "error",
+  "checked_at": "2026-12-14 03:03:52 KST",
+  "checked_at_epoch": 1797185032,
   "rooms": [],
-  "detail": "空室が見つかりませんでした",
-  "consecutive_errors": 0,
+  "detail": "TimeoutError: page.waitForFunction: Timeout 45000ms exceeded.",
+  "consecutive_errors": 1,
   "history": [
+    "2026-12-14 03:03 error",
     "2026-12-14 01:07 none",
     "2026-12-13 23:11 none",
     "2026-12-13 21:15 none",
@@ -40,7 +41,6 @@
     "2026-12-11 13:37 none",
     "2026-12-11 11:41 none",
     "2026-12-11 09:45 none",
-    "2026-12-11 07:49 none",
-    "2026-12-11 05:53 none"
+    "2026-12-11 07:49 none"
   ]
 }
