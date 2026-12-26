@@ -1,22 +1,12 @@
 {
   "status": "none",
-  "checked_at": "2026-12-27 00:42:38 KST",
-  "checked_at_epoch": 1798299758,
-  "rooms": [
-    {
-      "name": "ポムポムプリンがいっぱいルーム",
-      "bookable": false,
-      "price": "$ 265"
-    },
-    {
-      "name": "かわいいを発明！ラボルーム",
-      "bookable": false,
-      "price": "$ 265"
-    }
-  ],
-  "detail": "",
+  "checked_at": "2026-12-27 02:38:36 KST",
+  "checked_at_epoch": 1798306716,
+  "rooms": [],
+  "detail": "空室が見つかりませんでした",
   "consecutive_errors": 0,
   "history": [
+    "2026-12-27 02:38 none",
     "2026-12-27 00:42 none",
     "2026-12-26 22:46 none",
     "2026-12-26 20:52 none",
@@ -51,7 +41,6 @@
     "2026-12-24 12:54 none",
     "2026-12-24 10:58 none",
     "2026-12-24 09:02 none",
-    "2026-12-24 07:06 none",
-    "2026-12-24 05:10 none"
+    "2026-12-24 07:06 none"
   ]
 }
